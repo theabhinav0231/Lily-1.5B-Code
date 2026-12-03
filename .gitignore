@@ -1,0 +1,27 @@
+# Secrets (never commit!)
+.env
+*.env
+!.env.example
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local training outputs & logs
+outputs/
+wandb/
+*.log
+*.safetensors
+*.bin
+*.pt

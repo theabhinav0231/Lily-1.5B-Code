@@ -1,0 +1,26 @@
+# =============================================================================
+# SmolDataEnv/requirements.txt
+# Python dependencies for local testing, Daytona sandboxing, GRPO RL training
+# on A100 80GB, W&B logging, and LoRA merging/pushing to Hugging Face Hub.
+# =============================================================================
+
+# --- Core RL & LLM Training ---
+torch>=2.4.0                  # PyTorch backend (CUDA build on A100 80GB)
+transformers>=4.49.0          # Loading Lily-1.5b-v0.3 (Qwen2.5 architecture) & tokenizer
+trl>=0.16.0                   # GRPOTrainer & GRPOConfig (with colocated vLLM support)
+peft>=0.14.0                  # LoRA adapters + merge_and_unload() for standalone HF push
+accelerate>=1.0.0             # Mixed-precision (bf16) & device placement
+vllm>=0.8.0                   # Fast batched rollout generation colocated on the A100
+
+# --- Dataset, Grading & Hub ---
+datasets>=3.0.0               # Loading FineEnvs/SmolDataEnvs splits
+huggingface_hub>=0.29.0       # Downloading grader.py, bucket files, and pushing merged model
+math-verify                   # Symbolic equivalence checks used by SmolDataEnvs grader.py
+
+# --- Sandboxing & Experiment Tracking ---
+daytona<1                     # Daytona Cloud SDK for isolated Python execution sandboxes
+wandb>=0.18.0                 # Weights & Biases training & eval logging
+python-dotenv>=1.0.0          # Loading API keys from .env (never hardcode secrets)
+
+# --- Testing ---
+pytest>=8.0.0                 # Running smoke & unit tests
