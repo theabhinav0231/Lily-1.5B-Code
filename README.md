@@ -24,6 +24,12 @@ All multi-turn models were evaluated greedily (`temperature=0.0`, `max_turns=6`)
 | **`submitted_file_rate`** | — | — | `40.91%` (`36/88`) | `40.91%` (`36/88`) |
 | **`avg_turns` / `avg_tool_calls`** | `1.0` | `1.0` | `4.24` / `3.62` | **`4.20` / `3.58`** |
 
+![Evaluation Comparison](./assets/eval_comparison.png)
+
+### Training Curves (W&B Telemetry — V1 vs. V2 Async GRPO)
+
+![Async GRPO V1 vs V2 Telemetry](./assets/async_grpo_v1_vs_v2.png)
+
 ---
 
 ## Credit to `SmolDataEnvs` & Improvements Over Original `04-smoldataenvs`
@@ -90,6 +96,7 @@ flowchart TD
 ├── tests/
 │   ├── test_mt_smoke.py          # Offline multi-turn + async slot coalescing tests + --live Daytona test
 │   └── test_smoke.py             # Single-turn regression tests
+├── assets/                       # W&B training curves & evaluation comparison PNG charts
 ├── REPORT.md                     # Complete Run Report & Findings Report (SFT, V1 vs V2 Async GRPO, Diagnostics)
 ├── requirements.txt
 └── .env.example

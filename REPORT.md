@@ -23,6 +23,8 @@ Starting from the single-turn [`04-smoldataenvs`](https://github.com/adithya-s-k
 | **`submitted_file_rate`** | — | — | `40.91%` (`36/88`) | `40.91%` (`36/88`) |
 | **`avg_turns` / `avg_tool_calls`** | `1.0` | `1.0` | `4.24` / `3.62` | **`4.20` / `3.58`** |
 
+![Evaluation Comparison](./assets/eval_comparison.png)
+
 ---
 
 ## 2. Why the Original `04-smoldataenvs` Single-Turn Setup Bottlenecked
@@ -44,6 +46,8 @@ The original `FineEnvs/04-smoldataenvs` reference scripts use a **one-turn** rol
   - `275/275` steps (1 epoch, effective batch `16`, `lr=2e-5`, LoRA `r=16, alpha=32` on all 7 attention+MLP layers).
   - Assistant-only loss dropped **`0.8316 → 0.4421`** (`train_loss=0.523`).
   - Merged into standalone `bf16` weights before Stage 2 RL.
+
+![Stage 1 Multi-Turn SFT Training Curves](./assets/sft_training_curves.png)
 
 ### 3.2 Multi-Turn Sandbox Isolation (`env/daytona_runner.py`, `env/mt_rollout.py`)
 - **Per-rollout `/tmp/rollout_<uuid>` isolation:** Rewrites `/workdir` → `/tmp/rollout_<uuid>` per trajectory so 8 concurrent rollouts sharing a Daytona sandbox never clobber each other's `/workdir/answer.txt`. Verified live with 5 concurrent rollouts across 2 sandboxes (**0 collisions**).
@@ -76,6 +80,8 @@ All 5 functions are registered and logged to W&B:
 We ran two Stage 2 2-GPU Async GRPO iterations from the same Stage 1 SFT checkpoint. Comparing V1 against V2 surfaced three critical Async RL lessons:
 
 ### V1 vs. V2 Training Telemetry Comparison
+
+![Async GRPO V1 vs V2 Telemetry](./assets/async_grpo_v1_vs_v2.png)
 
 | Parameter / Metric | V1 Async GRPO (`150` steps) | **V2 Async GRPO (`60` steps)** | Impact |
 | :--- | :---: | :---: | :--- |
@@ -111,11 +117,3 @@ We ran two Stage 2 2-GPU Async GRPO iterations from the same Stage 1 SFT checkpo
 - **Stage 1 SFT Eval (`max_turns=5` / `max_turns=6`):** W&B `jaw0s85j` / `rbtg3zg3`
 - **Stage 2 V1 Async GRPO (`A10G:2`, 150 steps, 54m 51s):** Modal `ap-gG5Wv3QnZ5YsE7W2R66POv` | W&B `hnmxix6k` | Eval W&B `n9p66gcb`
 - **Stage 2 V2 Async GRPO (`A10G:2`, 60 steps, 16m 45s):** Modal `ap-X6QpI02zKdggUAJ5z8oEGz` | W&B `79sg6vft` | Eval W&B `5v1evhsn`
-
----
-
-## 6. Future Roadmap: Test-Time Scaling
-
-Two signals from V2 point directly to the next major score jump:
-1. **`submitted_file_rate` is `40.91%`** at `max_turns=6` (while `tool_success_rate` is `80.81%`) — nearly 60% of trajectories run out of turns before writing `/workdir/answer.txt`. Scaling **sequential test-time compute inside GRPO** (`max_turns = 10`, `max_completion_length = 4096`, `G = 16`, 200–300 steps at `lr = 4e-6`–`5e-6` cosine) gives the model runway to inspect, compute, self-verify, and submit.
-2. **`zero_std = 17.9%`** during V2 GRPO means the model already solves most tasks within `G=8` sampled rollouts. Adding **parallel test-time scaling (`cons@8` majority voting over valid `/workdir/answer.txt` submissions)** at inference time can lift accuracy well beyond single-attempt `pass@1`.
